@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Image to Video Audio Workflow Guide — Camera Motion Prompt Builder &amp; Spec Sheet</title>
+  <meta name="description" content="Interactive camera motion and native audio prompt constructor, audio-sync parameter cheat sheet, and credit estimator for image-to-video.im. 1 free 4s preview/day (no login, no card, no sub).">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://tengbot.github.io/image-to-video-audio-workflow-guide/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Image to Video Audio Prompt Builder &amp; Parameter Guide">
+  <meta property="og:description" content="Assemble [Camera move] + [Subject action] + [Physics] + [Native audio cue] prompts and check exact credit capacities from $9.90 (180 cr) on image-to-video.im.">
+  <meta property="og:url" content="https://tengbot.github.io/image-to-video-audio-workflow-guide/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Image to Video Audio Prompt Builder &amp; Parameter Guide">
+  <meta name="twitter:description" content="Client-side camera motion prompt builder and native audio-sync parameter reference for image-to-video.im.">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "Image-to-Video Camera Motion & Audio Prompt Builder",
+        "url": "https://tengbot.github.io/image-to-video-audio-workflow-guide/",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "Any",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "description": "Free client-side camera motion prompt constructor, native audio-sync parameter reference, and one-time credit capacity guide for image-to-video.im.",
+        "license": "https://opensource.org/licenses/MIT",
+        "sameAs": [
+          "https://github.com/tengbot/image-to-video-audio-workflow-guide",
+          "https://image-to-video.im/free-image-to-video"
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Can I test image-to-video with native audio without signing up?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. image-to-video.im/free-image-to-video includes 1 free 4-second video preview per day with native sound (resets daily UTC, watermarked) plus 1 free reference image per day with no login, no credit card, and no subscription."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How much do watermark-free credit packs cost?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "One-time non-expiring packs support guest checkout starting at $9.90 Starter (180 credits), $49.90 Creator (1,050 credits), and $99.00 Studio (2,100 credits). Failed runs auto-refund 100% of credits and uploaded source photos auto-delete after 24 hours."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      --bg-light: oklch(98.5% 0.006 55);
+      --bg-dark: oklch(14.5% 0.014 48);
+      --surface-light: oklch(100% 0 0);
+      --surface-dark: oklch(19% 0.016 48);
+      --surface-muted-light: oklch(95.2% 0.011 55);
+      --surface-muted-dark: oklch(23% 0.018 48);
+      --text-light: oklch(20% 0.02 45);
+      --text-dark: oklch(93% 0.01 55);
+      --muted-light: oklch(44% 0.02 45);
+      --muted-dark: oklch(72% 0.015 55);
+      --border-light: oklch(87% 0.014 55);
+      --border-dark: oklch(30% 0.02 48);
+      --accent-light: oklch(48% 0.16 42);
+      --accent-dark: oklch(76% 0.13 55);
+      --accent-ink-light: oklch(99% 0 0);
+      --accent-ink-dark: oklch(14% 0.02 48);
+
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --surface-muted: var(--surface-muted-light);
+      --text: var(--text-light);
+      --muted: var(--muted-light);
+      --border: var(--border-light);
+      --accent: var(--accent-light);
+      --accent-ink: var(--accent-ink-light);
+
+      color-scheme: light dark;
+      accent-color: var(--accent);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.55;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --surface-muted: var(--surface-muted-dark);
+        --text: var(--text-dark);
+        --muted: var(--muted-dark);
+        --border: var(--border-dark);
+        --accent: var(--accent-dark);
+        --accent-ink: var(--accent-ink-dark);
+      }
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --surface-muted: light-dark(var(--surface-muted-light), var(--surface-muted-dark));
+        --text: light-dark(var(--text-light), var(--text-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --accent: light-dark(var(--accent-light), var(--accent-dark));
+        --accent-ink: light-dark(var(--accent-ink-light), var(--accent-ink-dark));
+      }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-size: 1rem; }
+    .skip-link { position: absolute; inset-inline-start: -9999px; padding: 0.5rem 1rem; background: var(--accent); color: var(--accent-ink); font-weight: 600; z-index: 100; }
+    .skip-link:focus { inset-inline-start: 0; inset-block-start: 0; }
+    .wrap { max-inline-size: 64rem; margin-inline: auto; padding-inline: clamp(1rem, 3vw, 2rem); }
+
+    header.site-header { border-block-end: 1px solid var(--border); background: var(--surface); }
+    .header-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; padding-block: 0.9rem; }
+    .brand { display: inline-flex; align-items: center; gap: 0.55rem; font-weight: 700; font-size: 0.93rem; color: var(--text); text-decoration: none; }
+    .brand-bar { inline-size: 0.85rem; block-size: 0.55rem; border-radius: 2px; background: var(--accent); }
+    nav.top-nav { display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.875rem; }
+    nav.top-nav a { color: var(--muted); text-decoration: none; font-weight: 500; }
+    nav.top-nav a:hover { color: var(--accent); text-decoration: underline; }
+
+    main { padding-block: 2.25rem 3.5rem; }
+    .hero { padding-block-end: 2rem; border-block-end: 1px solid var(--border); margin-block-end: 2.25rem; }
+    .eyebrow { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.78rem; color: var(--accent); letter-spacing: 0.04em; text-transform: uppercase; font-weight: 600; margin: 0 0 0.6rem; }
+    h1 { font-size: clamp(1.75rem, 4vw, 2.45rem); line-height: 1.15; letter-spacing: -0.025em; margin: 0 0 0.85rem; max-inline-size: 28ch; }
+    .lead { font-size: 1.04rem; color: var(--muted); max-inline-size: 62ch; margin: 0 0 1.25rem; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; padding: 0.58rem 1rem; border-radius: 0.45rem; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; font-size: 0.89rem; font-weight: 600; text-decoration: none; cursor: pointer; }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+    .btn.primary:hover { opacity: 0.92; color: var(--accent-ink); }
+    .btn.sm { padding: 0.36rem 0.7rem; font-size: 0.8rem; }
+
+    .facts-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr)); gap: 0.75rem; margin-block-start: 1.5rem; }
+    .fact { background: var(--surface); border: 1px solid var(--border); border-radius: 0.5rem; padding: 0.75rem 0.9rem; }
+    .fact-label { font-size: 0.75rem; color: var(--muted); display: block; margin-block-end: 0.2rem; }
+    .fact-value { font-size: 0.94rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+    section { margin-block-end: 2.75rem; }
+    h2 { font-size: 1.35rem; letter-spacing: -0.02em; margin: 0 0 0.4rem; }
+    .section-desc { color: var(--muted); margin: 0 0 1.1rem; max-inline-size: 64ch; font-size: 0.95rem; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 0.6rem; padding: clamp(1rem, 2.5vw, 1.4rem); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 0.9rem; margin-block-end: 1rem; }
+    label.field { display: grid; gap: 0.3rem; font-size: 0.84rem; font-weight: 600; color: var(--muted); }
+    select, input[type="text"] {
+      font: inherit; font-size: 0.91rem; padding: 0.48rem 0.65rem;
+      border: 1px solid var(--border); border-radius: 0.4rem; background: var(--bg); color: var(--text);
+    }
+
+    .preset-chips { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-block-end: 1rem; }
+    .prompt-out {
+      padding: 0.95rem 1rem;
+      border-radius: 0.45rem;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      margin-block: 0.75rem;
+      word-break: break-word;
+    }
+    .status-msg { font-size: 0.82rem; color: var(--accent); font-weight: 600; }
+
+    .table-wrapper { overflow: auto; max-inline-size: 100%; container-type: inline-size; border: 1px solid var(--border); border-radius: 0.55rem; background: var(--surface); }
+    table { inline-size: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.89rem; }
+    caption { text-align: start; padding: 0.75rem 0.9rem; font-weight: 700; font-size: 0.9rem; border-block-end: 1px solid var(--border); background: var(--surface-muted); }
+    thead { position: sticky; inset-block-start: 0; z-index: 1; background: var(--surface-muted); }
+    th, td { padding: 0.65rem 0.9rem; text-align: start; border-block-end: 1px solid var(--border); vertical-align: top; font-variant-numeric: tabular-nums; }
+    tbody th { position: sticky; inset-inline-start: 0; background: var(--surface); font-weight: 600; white-space: nowrap; }
+    tbody tr:last-child th, tbody tr:last-child td { border-block-end: 0; }
+    @container (width < 600px) {
+      table, thead, tbody, tr, th, td { display: block; }
+      thead { display: none; }
+      tr { margin: 0.65rem; border: 1px solid var(--border); border-radius: 0.45rem; overflow: hidden; }
+      tbody th { position: static; background: var(--surface-muted); border-block-end: 1px solid var(--border); white-space: normal; }
+      tbody td { padding: 0.5rem 0.8rem; border-block-end: 1px solid var(--border); }
+      tbody td:last-child { border-block-end: 0; }
+      table.audio-ref { --l2: "Recommended Cue / Value"; --l3: "Tip"; }
+      table.tier-ref { --l2: "Cost / Run"; --l3: "Starter $9.90 (180 cr)"; --l4: "Creator $49.90 (1,050 cr)"; }
+      td:nth-child(2)::before { content: var(--l2) ": "; font-weight: 600; color: var(--muted); }
+      td:nth-child(3)::before { content: var(--l3) ": "; font-weight: 600; color: var(--muted); }
+      table.tier-ref td:nth-child(4)::before { content: var(--l4) ": "; font-weight: 600; color: var(--muted); }
+    }
+
+    .links-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 0.75rem; }
+    .link-card { display: block; text-decoration: none; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 0.5rem; padding: 0.9rem 1rem; }
+    .link-card:hover { border-color: var(--accent); }
+    .link-card strong { display: block; color: var(--accent); margin-block-end: 0.2rem; font-size: 0.95rem; }
+    .link-card span { font-size: 0.84rem; color: var(--muted); display: block; }
+
+    details.faq { background: var(--surface); border: 1px solid var(--border); border-radius: 0.45rem; padding: 0.75rem 1rem; margin-block-end: 0.6rem; }
+    details.faq summary { font-weight: 600; cursor: pointer; }
+    details.faq p { margin: 0.5rem 0 0; color: var(--muted); font-size: 0.92rem; }
+    code.inline { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.86em; background: var(--surface-muted); padding: 0.12rem 0.35rem; border-radius: 0.25rem; }
+    footer { border-block-start: 1px solid var(--border); padding-block: 1.5rem 2.25rem; font-size: 0.85rem; color: var(--muted); }
+    .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem 1.5rem; }
+    footer a { color: var(--accent); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="https://tengbot.github.io/image-to-video-audio-workflow-guide/">
+        <span class="brand-bar" aria-hidden="true"></span>
+        image-to-video-audio-workflow-guide
+      </a>
+      <nav class="top-nav" aria-label="Page sections">
+        <a href="#prompt-builder">Motion Prompt Builder</a>
+        <a href="#audio-params">Native Audio Specs</a>
+        <a href="#capacity-table">Credit Capacity</a>
+        <a href="#faq">FAQ</a>
+        <a href="https://github.com/tengbot/image-to-video-audio-workflow-guide">GitHub (MIT)</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <section class="hero" aria-labelledby="hero-title">
+      <p class="eyebrow">MIT Reference · Audio-Sync Workflow · Verified 2026-12-21</p>
+      <h1 id="hero-title">Camera Motion Prompt Builder &amp; Native Audio-Sync Guide</h1>
+      <p class="lead">
+        Structure reliable photo-to-video motion prompts combining camera trajectory, subject action, physical cues, and synced sound—ready to test on the daily free <code class="inline">4s</code> preview inside <a href="https://image-to-video.im/free-image-to-video">Image to Video AI (No Login, No Card, No Sub)</a>.
+      </p>
+      <div class="cta-row">
+        <a class="btn primary" href="https://image-to-video.im/free-image-to-video">Try Daily 4s Audio Preview</a>
+        <a class="btn" href="https://image-to-video.im/best-image-to-video-ai">Compare Multi-Model Tiers</a>
+        <a class="btn" href="https://image-to-video.im/">ImageToVideo Home</a>
+      </div>
+      <div class="facts-strip">
+        <div class="fact"><span class="fact-label">Daily Free Preview</span><span class="fact-value">1× 4s w/ native sound</span></div>
+        <div class="fact"><span class="fact-label">Entry Requirement</span><span class="fact-value">No Login · No Card · No Sub</span></div>
+        <div class="fact"><span class="fact-label">One-Time Starter Pack</span><span class="fact-value">$9.90 (180 credits)</span></div>
+        <div class="fact"><span class="fact-label">Photo Retention</span><span class="fact-value">Auto-deleted in 24h</span></div>
+      </div>
+    </section>
+
+    <section id="prompt-builder" aria-labelledby="builder-heading">
+      <h2 id="builder-heading">1. Camera Motion &amp; Native Audio Prompt Constructor</h2>
+      <p class="section-desc">
+        Avoid frozen first frames by explicitly naming <strong>one camera move</strong>, <strong>one subject action</strong>, <strong>secondary physics</strong>, and <strong>one concrete sound cue</strong>. Everything runs locally in your browser.
+      </p>
+      <div class="card">
+        <div class="preset-chips" aria-label="Scene presets">
+          <button type="button" class="btn sm" data-preset="product">Product Bottle Shot</button>
+          <button type="button" class="btn sm" data-preset="cafe">Coffee Steam Close-Up</button>
+          <button type="button" class="btn sm" data-preset="street">Night Rain Street</button>
+          <button type="button" class="btn sm" data-preset="portal">Anime Wind Transition</button>
+        </div>
+
+        <div class="grid-2">
+          <label class="field" for="p-cam">
+            Camera Move
+            <select id="p-cam">
+              <option value="Slow dolly-in">Slow dolly-in (push forward)</option>
+              <option value="Gentle arc left around subject">Gentle arc left (parallax orbit)</option>
+              <option value="Handheld subtle push-in">Handheld subtle push-in</option>
+              <option value="Locked tripod shot with shallow focus pull">Locked tripod + focus pull</option>
+              <option value="Smooth vertical tilt-up">Smooth vertical tilt-up</option>
+              <option value="Slow drone pullback revealing environment">Slow pullback reveal</option>
+            </select>
+          </label>
+          <label class="field" for="p-ratio">
+            Output Aspect Ratio (match uploaded photo)
+            <select id="p-ratio">
+              <option value="16:9">16:9 Landscape (YouTube / Web)</option>
+              <option value="9:16">9:16 Vertical (Reels / Shorts)</option>
+              <option value="1:1">1:1 Square (Catalog / Social)</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="grid-2">
+          <label class="field" for="p-subject">
+            Primary Subject Action
+            <input id="p-subject" type="text" value="toward a chilled amber glass bottle resting on dark slate">
+          </label>
+          <label class="field" for="p-physics">
+            Environmental Physics
+            <input id="p-physics" type="text" value="fine condensation droplets rolling down, soft specular shimmer across glass">
+          </label>
+        </div>
+
+        <div class="grid-2">
+          <label class="field" for="p-audio">
+            Native Audio / Foley Cue
+            <select id="p-audio">
+              <option value="crisp ice clink and subtle studio room tone">Crisp ice clink + studio tone</option>
+              <option value="soft espresso hiss and warm ceramic cup tap">Espresso steam hiss + ceramic tap</option>
+              <option value="light rain pattering on pavement and distant city hum">Light rain + distant city hum</option>
+              <option value="rising wind whoosh and soft crystalline chime">Rising wind + synth chime</option>
+              <option value="gentle ocean surf and faint seabird ambiance">Gentle ocean surf ambiance</option>
+              <option value="quiet mechanical keyboard clicks and low room air">Quiet keyboard + room tone</option>
+            </select>
+          </label>
+          <label class="field" for="p-dur">
+            Clip Duration Target
+            <select id="p-dur">
+              <option value="4s daily preview">4s (Free daily preview w/ audio)</option>
+              <option value="5s render">5s (Commercial pack clip)</option>
+              <option value="10s render">10s (Extended motion cut)</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="prompt-out" id="prompt-output" aria-live="polite"></div>
+
+        <div class="cta-row">
+          <button type="button" class="btn primary sm" id="copy-prompt">Copy Motion Prompt</button>
+          <span class="status-msg" id="copy-status" aria-live="polite"></span>
+          <span style="font-size:0.82rem;color:var(--muted);margin-inline-start:auto;" id="prompt-meta"></span>
+        </div>
+      </div>
+    </section>
+
+    <section id="audio-params" aria-labelledby="audio-heading">
+      <h2 id="audio-heading">2. Native Audio-Sync Parameter Quick Reference</h2>
+      <p class="section-desc">
+        Key guidelines for crisp motion coherence and clean native audio generation on <a href="https://image-to-video.im/free-image-to-video">image-to-video.im</a>.
+      </p>
+      <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="audio-cap">
+        <table class="audio-ref">
+          <caption id="audio-cap">Recommended image &amp; audio-sync input settings</caption>
+          <thead>
+            <tr>
+              <th>Parameter</th>
+              <th>Recommended Cue / Value</th>
+              <th>Practical Tip</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Start Frame Crop</th>
+              <td>Match target <code>16:9</code> / <code>9:16</code> / <code>1:1</code></td>
+              <td>Pre-crop before upload to prevent subject framing drift.</td>
+            </tr>
+            <tr>
+              <th scope="row">Daily Free Preview</th>
+              <td><code>4s</code> clip w/ native sound (<code>0 cr</code>)</td>
+              <td>Resets daily UTC; failed or filtered jobs do not burn your slot.</td>
+            </tr>
+            <tr>
+              <th scope="row">Motion Pacing</th>
+              <td>1 camera move + 1 action</td>
+              <td>Stacking 3+ moves causes warping and muddy foley timing.</td>
+            </tr>
+            <tr>
+              <th scope="row">Audio Cue Style</th>
+              <td>Concrete foley nouns</td>
+              <td>Prefer “rain on glass” or “ice clink” over vague words like “epic sound”.</td>
+            </tr>
+            <tr>
+              <th scope="row">Lighting Anchor</th>
+              <td>Front-lit, sharp subject</td>
+              <td>Avoid motion-blurred source photos when animating faces or labels.</td>
+            </tr>
+            <tr>
+              <th scope="row">Safety &amp; Retention</th>
+              <td>SFW only · <code>24h</code> auto-delete</td>
+              <td>Uploaded source images are removed automatically within 24 hours.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="capacity-table" aria-labelledby="cap-heading">
+      <h2 id="cap-heading">3. Credit Cost &amp; Pack Capacity ($9.90 / 180 cr Start)</h2>
+      <p class="section-desc">
+        Paid packs are one-time, support guest checkout, never expire, and export 100% watermark-free with commercial rights. Compare live engine tiers on <a href="https://image-to-video.im/best-image-to-video-ai">Best Image to Video AI</a>.
+      </p>
+      <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="tier-cap">
+        <table class="tier-ref">
+          <caption id="tier-cap">Verified clip counts per one-time credit pack (checked 2026-12-21)</caption>
+          <thead>
+            <tr>
+              <th>Render Tier</th>
+              <th>Cost / Run</th>
+              <th>Starter $9.90 (180 cr)</th>
+              <th>Creator $49.90 (1,050 cr)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Standard 480p (5s / 10s)</th>
+              <td><code>24 cr</code> / <code>30 cr</code></td>
+              <td>7 (5s) / 6 (10s)</td>
+              <td>43 (5s) / 35 (10s)</td>
+            </tr>
+            <tr>
+              <th scope="row">HD 720p (5s / 10s)</th>
+              <td><code>36 cr</code> / <code>41 cr</code></td>
+              <td>5 (5s) / 4 (10s)</td>
+              <td>29 (5s) / 25 (10s)</td>
+            </tr>
+            <tr>
+              <th scope="row">Seedance 2.5 Flash (5s)</th>
+              <td><code>60 cr</code></td>
+              <td>3 clips</td>
+              <td>17 clips</td>
+            </tr>
+            <tr>
+              <th scope="row">Seedance 2.5 Pro w/ Audio (5s)</th>
+              <td><code>140 cr</code></td>
+              <td>1 clip</td>
+              <td>7 clips</td>
+            </tr>
+            <tr>
+              <th scope="row">Anchor Frame Image</th>
+              <td><code>5 cr</code> / still</td>
+              <td>36 images</td>
+              <td>210 images</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-labelledby="links-heading">
+      <h2 id="links-heading">Verified Entry Points (Single-Site: image-to-video.im)</h2>
+      <div class="links-grid">
+        <a class="link-card" href="https://image-to-video.im/free-image-to-video">
+          <strong>Free Image to Video AI</strong>
+          <span>1 daily 4s video preview with native sound + 1 free reference still. No login or card.</span>
+        </a>
+        <a class="link-card" href="https://image-to-video.im/best-image-to-video-ai">
+          <strong>Best Image to Video AI Comparison</strong>
+          <span>Side-by-side tier guide with upfront credit costs and 100% auto-refund on failed runs.</span>
+        </a>
+        <a class="link-card" href="https://image-to-video.im/">
+          <strong>ImageToVideo Studio Home</strong>
+          <span>Browser studio turning photos into sound-synced motion clips from $9.90 (180 cr).</span>
+        </a>
+      </div>
+    </section>
+
+    <section id="faq" aria-labelledby="faq-heading">
+      <h2 id="faq-heading">Frequently Asked Questions</h2>
+      <details class="faq" open>
+        <summary>Is the daily preview really free with no login and no card?</summary>
+        <p>Yes. Every eligible browser receives <strong>1 free 4-second video preview/day</strong> with native sound (watermarked, resets UTC) and <strong>1 free reference still/day</strong>—no account, no card, and no subscription.</p>
+      </details>
+      <details class="faq">
+        <summary>What happens if a run fails, and how are uploaded photos stored?</summary>
+        <p>Failed or filtered jobs do not burn your daily preview, and paid runs auto-refund 100% of credits. Source images are auto-deleted within <strong>24 hours</strong>.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <span>MIT License · <a href="https://github.com/tengbot/image-to-video-audio-workflow-guide">tengbot/image-to-video-audio-workflow-guide</a></span>
+      <span>Docs target: <a href="https://image-to-video.im/free-image-to-video">image-to-video.im/free-image-to-video</a> · Single-site scope</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const PRESETS = {
+        product: {
+          cam: 'Slow dolly-in',
+          ratio: '1:1',
+          subject: 'toward a chilled amber glass bottle resting on dark slate',
+          physics: 'fine condensation droplets rolling down, soft specular shimmer across glass',
+          audio: 'crisp ice clink and subtle studio room tone'
+        },
+        cafe: {
+          cam: 'Locked tripod shot with shallow focus pull',
+          ratio: '9:16',
+          subject: 'to a ceramic espresso cup on warm oak table',
+          physics: 'delicate steam curls rising smoothly into morning sunbeams',
+          audio: 'soft espresso hiss and warm ceramic cup tap'
+        },
+        street: {
+          cam: 'Gentle arc left around subject',
+          ratio: '16:9',
+          subject: 'framed on a glowing crosswalk reflected on wet asphalt',
+          physics: 'steady rain ripples spreading across puddles, subtle passing headlight glow',
+          audio: 'light rain pattering on pavement and distant city hum'
+        },
+        portal: {
+          cam: 'Handheld subtle push-in',
+          ratio: '9:16',
+          subject: 'toward an illustrated traveler facing an open turquoise horizon',
+          physics: 'coat hem and hair swaying gently in breeze, floating dust motes drifting upward',
+          audio: 'rising wind whoosh and soft crystalline chime'
+        }
+      };
+
+      const elCam = document.getElementById('p-cam');
+      const elRatio = document.getElementById('p-ratio');
+      const elSub = document.getElementById('p-subject');
+      const elPhy = document.getElementById('p-physics');
+      const elAud = document.getElementById('p-audio');
+      const elDur = document.getElementById('p-dur');
+      const out = document.getElementById('prompt-output');
+      const meta = document.getElementById('prompt-meta');
+
+      function buildPrompt() {
+        const text = `${elCam.value} ${elSub.value.trim()}, ${elPhy.value.trim()}. Native audio: ${elAud.value}.`;
+        out.textContent = text;
+        meta.textContent = `Target: ${elRatio.value} · ${elDur.value} · ${text.length} chars`;
+      }
+
+      document.querySelectorAll('[data-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const p = PRESETS[btn.dataset.preset];
+          if (!p) return;
+          elCam.value = p.cam;
+          elRatio.value = p.ratio;
+          elSub.value = p.subject;
+          elPhy.value = p.physics;
+          elAud.value = p.audio;
+          buildPrompt();
+        });
+      });
+
+      [elCam, elRatio, elSub, elPhy, elAud, elDur].forEach((el) => {
+        el.addEventListener('input', buildPrompt);
+        el.addEventListener('change', buildPrompt);
+      });
+
+      document.getElementById('copy-prompt').addEventListener('click', async () => {
+        const status = document.getElementById('copy-status');
+        try {
+          await navigator.clipboard.writeText(out.textContent);
+          status.textContent = 'Copied prompt';
+        } catch (_) {
+          status.textContent = 'Select text manually';
+        }
+        setTimeout(() => { status.textContent = ''; }, 1800);
+      });
+
+      buildPrompt();
+    })();
+  </script>
+</body>
+</html>
